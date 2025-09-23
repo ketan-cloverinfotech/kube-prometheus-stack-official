@@ -1,0 +1,23 @@
+# external-vms-scrapeconfig.yaml
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: external-vms
+  namespace: monitoring
+  labels:
+    role: external
+spec:
+  metricsPath: /metrics
+  scheme: HTTP
+  staticConfigs:
+  - targets:
+    - "10.206.0.2:9100"  # target-2
+    - "10.206.0.3:9100"  # target-3
+    - "10.206.0.4:9100"  # target-1
+    - "10.206.0.5:9100"  # target-4
+    labels:
+      job: external-node
+  relabelings:
+  - action: replace
+    sourceLabels: [__address__]
+    targetLabel: instance

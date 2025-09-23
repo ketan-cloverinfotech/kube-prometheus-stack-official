@@ -1,0 +1,27 @@
+# apps-external-vms.yaml
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: apps-external-vms
+  namespace: monitoring
+  labels:
+    scraped-by: apps            # <-- lets ONLY the "apps" Prometheus pick this up
+spec:
+  jobName: external-node-apps
+  metricsPath: /metrics
+  scheme: HTTP
+  staticConfigs:
+  - targets:
+    - 16.170.255.101:9100
+    - 13.60.19.106:9100
+    - 13.53.212.105:9100
+    labels:
+      job: external-node        # consistent job name for dashboards
+      env: prod
+  # optional: nicer 'instance' (just the IP)
+  relabelings:
+  - action: replace
+    sourceLabels: [__address__]
+    regex: "([^:]+)(?::.*)?"
+    replacement: "$1"
+    targetLabel: instance

@@ -1,0 +1,48 @@
+# web-deploy-svc-sm.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: default
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+      - name: web
+        image: ghcr.io/stefanprodan/podinfo:6.6.0
+        ports:
+        - name: http
+          containerPort: 9898        # HTTP + /metrics
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: default
+  labels: { app: web }
+spec:
+  selector: { app: web }
+  ports:
+  - name: http
+    port: 80
+    targetPort: 9898
+  - name: metrics
+    port: 9898
+    targetPort: 9898
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: web
+  namespace: default
+spec:
+  selector:
+    matchLabels: { app: web }
+  endpoints:
+  - port: metrics
+    interval: 30s
+    path: /metrics
